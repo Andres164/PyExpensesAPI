@@ -1,8 +1,5 @@
-from datetime import datetime
-from flask_sqlalchemy import SQLAlchemy
-#from app import db
-
-db = SQLAlchemy()
+from datetime import datetime, UTC
+from . import db
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -12,7 +9,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(
         db.DateTime,
-        default=datetime.now(datetime.UTC),
+        default=datetime.now(UTC),
         nullable=False
     )
 
