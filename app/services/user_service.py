@@ -1,13 +1,19 @@
 from app.models import db, User
 from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash
 
-def create_user(newUser):
-    email = newUser.get("email")
-    password = newUser.get("password")
+def find_user_by_email(email) -> User:
+    user = User.query.filter_by(email=email).first()
 
-    if not email or not password:
-        raise ValueError("El correo y contraseña son campos requeridos") # TODO: Validation should be performed in its own class for a clean separation of concerns
+    if not user:
+        return None
     
+    return user
+
+def create_user(new_user):
+    email = new_user.get("email")
+    password = new_user.get("password")
+
     existing_user = User.query.filter_by(email=email).first()
     if existing_user:
         raise ValueError("Este email ya fue previamente registrado") # TODO: Raise custom error to return a 409 Conflict in the controller layer
@@ -23,3 +29,12 @@ def create_user(newUser):
     db.session.commit()
 
     return user
+
+def validate_credentials(email, password):
+    user = find_user_by_email(email)
+    if not user:
+        return False
+    if not check_password_hash(user.password_hash, password):
+        return False
+    
+    return True
