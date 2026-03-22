@@ -1,6 +1,7 @@
-from app.models import db, User
 from werkzeug.security import generate_password_hash
 from werkzeug.security import check_password_hash
+from app.models import db, User
+from app.exceptions.exceptions import ConflictError, UnauthorizedError
 
 def find_user_by_email(email) -> User:
     user = User.query.filter_by(email=email).first()
@@ -16,7 +17,7 @@ def create_user(new_user):
 
     existing_user = User.query.filter_by(email=email).first()
     if existing_user:
-        raise ValueError("Este email ya fue previamente registrado") # TODO: Raise custom error to return a 409 Conflict in the controller layer
+        raise ConflictError("Este email ya fue previamente registrado")
     
     password_hash = generate_password_hash(password)
 
@@ -30,11 +31,12 @@ def create_user(new_user):
 
     return user
 
-def validate_credentials(email, password):
-    user = find_user_by_email(email)
-    if not user:
-        return False
-    if not check_password_hash(user.password_hash, password):
-        return False
+def validate_credentials(credentials):
+    email = credentials.get("email")
+    password = credentials.get("password")
     
-    return True
+    user = find_user_by_email(email)
+    if not user or not check_password_hash(user.password_hash, password):
+        raise UnauthorizedError("Usuario y/o contraseña incorrecto")
+    
+    return user

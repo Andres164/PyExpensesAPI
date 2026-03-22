@@ -1,66 +1,23 @@
 import traceback
-from flask import Blueprint, request, jsonify
-from app.services.user_service import create_user as user_service_create
+from apiflask import APIBlueprint, abort
+from app.services.user_service import create_user
 from app.services.user_service import validate_credentials
 from app.services.user_service import find_user_by_email
+from app.schemas.user_schema import UserRegisterSchema, UserResponseSchema
 
-bp = Blueprint("users", __name__, url_prefix="/users")
+bp = APIBlueprint("users", __name__, url_prefix="/users")
 
-# TODO: Move controller logic to it's own class, this file should only handle routing
-@bp.route("", methods=["POST"])
-def create_user():
-    new_user = request.get_json()
+@bp.post("")
+@bp.input(UserRegisterSchema)
+@bp.output(UserResponseSchema, status_code=201)
+@bp.doc(responses=[400], summary="Registrar un usuario", description="Registra un usuario, el email no debe haberse registrado previamente")
+def register(json_data):
+    user = create_user(json_data)
+    return user
 
-    try:
-        email = new_user.get("email")
-        password = new_user.get("password")
-
-        if not email or not password:
-            raise ValueError("El correo y contraseña son campos requeridos") # TODO: Validation should be performed in its own class for a clean separation of concerns
-        
-        user = user_service_create(new_user)
-
-        return jsonify({
-            "message": "Usuario creado exitosamente",
-            "data": {
-                "id": user.id,
-                "email": user.email # TODO: Should not map the user to JSON manually
-            }
-        }), 201
-    # TODO: catch custom exception on email conflict to return 409 Conflict Status Code
-    except ValueError as e:
-        return jsonify({"message": str(e)}), 400
-    
-    except Exception as e:
-        return jsonify({"message":"Internal server error: " + str(e)}), 500
-
-@bp.route("/login", methods=["POST"])
-def login():
-    log_in_user = request.get_json()
-
-    try:
-        email = log_in_user.get("email")
-        password = log_in_user.get("password")
-
-        if not email or not password:
-            raise ValueError("El correo y contraseña son campos requeridos") # TODO: Validation should be performed in its own class for a clean separation of concerns
-        
-        if not validate_credentials(email, password):
-            return jsonify({
-                "message":"Usuario y/o contraseña incorrecto"
-            }), 401 # Unauthorized
-
-        user = find_user_by_email(email)
-        return jsonify({
-            "message":"Credenciales validas",
-            "data": {
-                "id": user.id,
-                "email": user.email
-            }
-        }), 200
-    
-    except ValueError as e:
-        return jsonify({"message": str(e)}), 400
-    
-    except Exception as e:
-        return jsonify({"message":"Internal server error: " + traceback.format_exc()}), 500
+@bp.post("/login")
+@bp.input(UserRegisterSchema)
+@bp.output(UserResponseSchema, status_code=200)
+def login(json_data):
+        user = validate_credentials(json_data)
+        return user
