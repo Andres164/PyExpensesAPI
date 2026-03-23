@@ -20,7 +20,7 @@ class ConflictError(AppError):
 
 class UnauthorizedError(AppError):
     status_code = 401
-    default_message = "Debe autenticarse"
+    default_message = "Debe autenticarse para consultar este recurso"
 
     def __init__(self, message=None):
         super().__init__(message or self.default_message)

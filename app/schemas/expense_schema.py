@@ -1,0 +1,31 @@
+from apiflask import Schema
+from apiflask.fields import String, Integer, Float, Date
+from apiflask.validators import Length, Range
+
+class CreateExpenseSchema(Schema):
+    user_id = Integer(required=True)
+
+    amount = Float(
+        required=True,
+        validate=Range(min=0.1)
+    )
+
+    description = String(
+        required=False,
+        validate=Length(max=255)
+    )
+
+    tag = String(
+        required=False,
+        validate=Length(max=40)
+    )
+    
+    date = Date(required=True)
+
+class ExpenseResponseSchema(Schema):
+    id = Integer()
+    user_id = Integer()
+    amount = Float()
+    description = String()
+    tag = String()
+    date = Date()

@@ -1,4 +1,5 @@
 from app.models import db, Expense, User
+from app.exceptions.exceptions import AppError
 
 def create_expense(new_expense):
     user_id = new_expense.get("user_id")
@@ -7,9 +8,9 @@ def create_expense(new_expense):
     tag = new_expense.get("tag")
     date = new_expense.get("date")
 
-    user = User.query.get(user_id)
+    user = User.query.get(user_id) # TODO: Change all instances of Model.query.get as it is legacy
     if not user:
-        raise ValueError("El usuario no existe")
+        raise AppError("El usuario con el que se intenta ligar el gasto no existe")
     
     expense = Expense(
         user_id=user_id,

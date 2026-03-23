@@ -1,8 +1,6 @@
-import traceback
-from apiflask import APIBlueprint, abort
+from apiflask import APIBlueprint
 from app.services.user_service import create_user
 from app.services.user_service import validate_credentials
-from app.services.user_service import find_user_by_email
 from app.schemas.user_schema import UserRegisterSchema, UserResponseSchema
 
 bp = APIBlueprint("users", __name__, url_prefix="/users")
