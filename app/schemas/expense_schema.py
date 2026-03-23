@@ -22,6 +22,24 @@ class CreateExpenseSchema(Schema):
     
     date = Date(required=True)
 
+class UpdateExpenseSchema(Schema):
+    amount = Float(
+        required=False,
+        validate=Range(min=0.1)
+    )
+
+    description = String(
+        required=False,
+        validate=Length(max=255)
+    )
+
+    tag = String(
+        required=False,
+        validate=Length(max=40)
+    )
+
+    date = Date(required=False)
+
 class ExpenseResponseSchema(Schema):
     id = Integer()
     user_id = Integer()

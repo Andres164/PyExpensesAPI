@@ -1,7 +1,6 @@
 from app.models import db, Expense, User
-from app.exceptions.exceptions import AppError
-
-from app.models import Expense
+from app.exceptions.exceptions import AppError, NotFoundError
+from app.models import Expense, User
 from app.models import db
 
 ALLOWED_SORT_FIELDS = {
@@ -9,6 +8,14 @@ ALLOWED_SORT_FIELDS = {
     "date": Expense.date,
     "tag": Expense.tag
 }
+
+def get_expense_by_id(expense_id):
+    expense = db.session.get(Expense, expense_id)
+
+    if not expense:
+        raise NotFoundError("Gasto no encontrado")
+
+    return expense
 
 def get_expenses(filters):
     user_id = filters.get("user_id")
@@ -66,7 +73,7 @@ def create_expense(new_expense):
     tag = new_expense.get("tag")
     date = new_expense.get("date")
 
-    user = db.session.query(Expense, user_id) # TODO: Change all instances of Model.query.get as it is legacy
+    user = db.session.get(User, user_id) # TODO: Change all instances of db.session.query as it is legacy
     if not user:
         raise AppError("El usuario con el que se intenta ligar el gasto no existe")
     
@@ -82,3 +89,37 @@ def create_expense(new_expense):
     db.session.commit()
 
     return expense
+
+def update_expense(expense_id, updated_expense):    
+    amount = updated_expense.get("amount")
+    description = updated_expense.get("description")
+    tag = updated_expense.get("tag")
+    date = updated_expense.get("date")
+
+    expense = db.session.get(Expense, expense_id)
+    if not expense:
+        raise NotFoundError("Gasto no encontrado")
+
+    if "amount" in updated_expense:
+        expense.amount = amount
+
+    if "description" in updated_expense:
+        expense.description = description
+
+    if "tag" in updated_expense:
+        expense.tag = tag
+
+    if "date" in updated_expense:
+        expense.date = date
+
+    db.session.commit()
+
+    return expense
+
+def delete_expense(expense_id):
+    expense_to_delete = db.session.get(Expense, expense_id)
+    if not expense_to_delete:
+        raise NotFoundError()
+    
+    db.session.delete(expense_to_delete)
+    db.session.commit()
