@@ -29,3 +29,16 @@ class ExpenseResponseSchema(Schema):
     description = String()
     tag = String()
     date = Date()
+
+class ExpenseQuerySchema(Schema):
+    user_id = Integer(required=False)
+
+    tag = String(required=False)
+
+    min_amount = Float(required=False, validate=Range(min=0))
+
+    max_amount = Float(required=False, validate=Range(min=0))
+
+    from_date = Date(required=False)
+
+    to_date = Date(required=False)

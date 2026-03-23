@@ -1,6 +1,43 @@
 from app.models import db, Expense, User
 from app.exceptions.exceptions import AppError
 
+from app.models import Expense
+from app.models import db
+
+
+def get_expenses(filters):
+    query = db.session.query(Expense)
+
+    user_id = filters.get("user_id")
+    tag = filters.get("tag")
+    min_amount = filters.get("min_amount")
+    max_amount = filters.get("max_amount")
+    from_date = filters.get("from_date")
+    to_date = filters.get("to_date")
+
+    if user_id:
+        query = query.filter(Expense.user_id == user_id)
+
+    if tag:
+        query = query.filter(Expense.tag == tag)
+
+    if min_amount is not None and max_amount is not None and min_amount > max_amount:
+        raise AppError("El rango minimo del gasto debe ser inferior al rango maximo")
+
+    if min_amount is not None:
+        query = query.filter(Expense.amount >= min_amount)
+
+    if max_amount is not None:
+        query = query.filter(Expense.amount <= max_amount)
+
+    if from_date:
+        query = query.filter(Expense.date >= from_date)
+
+    if to_date:
+        query = query.filter(Expense.date <= to_date)
+
+    return query.all()
+
 def create_expense(new_expense):
     user_id = new_expense.get("user_id")
     amount = new_expense.get("amount")
@@ -8,7 +45,7 @@ def create_expense(new_expense):
     tag = new_expense.get("tag")
     date = new_expense.get("date")
 
-    user = User.query.get(user_id) # TODO: Change all instances of Model.query.get as it is legacy
+    user = db.session.query(Expense, user_id) # TODO: Change all instances of Model.query.get as it is legacy
     if not user:
         raise AppError("El usuario con el que se intenta ligar el gasto no existe")
     
