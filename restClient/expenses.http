@@ -6,6 +6,9 @@ GET {{BASE_URL}}/expenses HTTP/1.1
 ### GET EXPENSES FILTER BY USER
 GET {{BASE_URL}}/expenses?user_id=1 HTTP/1.1
 
+### GET EXPENSES FILTER BY USER ORDER BY DATE AND EXPENSE AMOUNT DESCENDING
+GET {{BASE_URL}}/expenses?user_id=1&sort=-date,-amount HTTP/1.1
+
 ### Create expense
 POST {{BASE_URL}}/expenses HTTP/1.1
 Content-Type: application/json

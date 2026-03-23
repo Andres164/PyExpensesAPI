@@ -42,3 +42,5 @@ class ExpenseQuerySchema(Schema):
     from_date = Date(required=False)
 
     to_date = Date(required=False)
+
+    sort = String(required=False)

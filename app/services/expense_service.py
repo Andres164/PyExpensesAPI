@@ -4,37 +4,58 @@ from app.exceptions.exceptions import AppError
 from app.models import Expense
 from app.models import db
 
+ALLOWED_SORT_FIELDS = {
+    "amount": Expense.amount,
+    "date": Expense.date,
+    "tag": Expense.tag
+}
 
 def get_expenses(filters):
-    query = db.session.query(Expense)
-
     user_id = filters.get("user_id")
     tag = filters.get("tag")
     min_amount = filters.get("min_amount")
     max_amount = filters.get("max_amount")
     from_date = filters.get("from_date")
     to_date = filters.get("to_date")
+    sorts = filters.get("sort")
+
+    query = db.session.query(Expense) # TODO: change query implementation, currently using LEGACY method for querying data
 
     if user_id:
         query = query.filter(Expense.user_id == user_id)
 
     if tag:
-        query = query.filter(Expense.tag == tag)
+        query = query.filter(Expense.tag.ilike(tag))
 
     if min_amount is not None and max_amount is not None and min_amount > max_amount:
-        raise AppError("El rango minimo del gasto debe ser inferior al rango maximo")
-
+        raise AppError("El rango minimo del gasto debe ser inferior o igual al rango maximo")
     if min_amount is not None:
         query = query.filter(Expense.amount >= min_amount)
-
     if max_amount is not None:
         query = query.filter(Expense.amount <= max_amount)
 
+    if from_date and to_date and from_date > to_date:
+        raise AppError("El rango minimo de fecha debe ser inferior o igual al rango maximo")
     if from_date:
         query = query.filter(Expense.date >= from_date)
-
     if to_date:
         query = query.filter(Expense.date <= to_date)
+
+    # SORTING
+    if sorts:
+        for sort in sorts.split(","):
+            is_descending = sort.startswith("-")
+            field_name = sort[1:] if is_descending else sort
+
+            column = ALLOWED_SORT_FIELDS.get(field_name)
+
+            if not column:
+                raise AppError(f"Opcion de ordenamiento invalida: {field_name}")
+            
+            if is_descending:
+                query = query.order_by(column.desc())
+            else:
+                query = query.order_by(column.asc())
 
     return query.all()
 
