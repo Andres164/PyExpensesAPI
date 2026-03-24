@@ -1,5 +1,5 @@
 from apiflask import Schema
-from apiflask.fields import String, Integer, Float, Date
+from apiflask.fields import String, Integer, Float, Date, List, Nested
 from apiflask.validators import Length, Range
 
 class CreateExpenseSchema(Schema):
@@ -48,17 +48,33 @@ class ExpenseResponseSchema(Schema):
     tag = String()
     date = Date()
 
+class PaginationSchema(Schema):
+    current_page = Integer()
+    page_size = Integer()
+    total_items = Integer()
+    total_pages = Integer()
+
+class ExpensePaginatedResponseSchema(Schema):
+    data = List(Nested(ExpenseResponseSchema))
+    pagination = Nested(PaginationSchema)
+
 class ExpenseQuerySchema(Schema):
     user_id = Integer(required=False)
-
     tag = String(required=False)
-
     min_amount = Float(required=False, validate=Range(min=0))
-
     max_amount = Float(required=False, validate=Range(min=0))
-
     from_date = Date(required=False)
-
     to_date = Date(required=False)
 
-    sort = String(required=False)
+    sort = String(required=False, load_default="-date")
+
+    page = Integer(
+        required=False,
+        load_default=1,
+        validate=Range(min=1)
+    )
+    page_size = Integer(
+        required=False,
+        load_default=10,
+        validate=Range(min=1)
+    )

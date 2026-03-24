@@ -1,3 +1,4 @@
+import math
 from app.models import db, Expense, User
 from app.exceptions.exceptions import AppError, NotFoundError
 from app.models import Expense, User
@@ -28,6 +29,7 @@ def get_expenses(filters):
 
     query = db.session.query(Expense) # TODO: change query implementation, currently using LEGACY method for querying data
 
+    # FILTERING
     if user_id:
         query = query.filter(Expense.user_id == user_id)
 
@@ -48,23 +50,43 @@ def get_expenses(filters):
     if to_date:
         query = query.filter(Expense.date <= to_date)
 
-    # SORTING
-    if sorts:
-        for sort in sorts.split(","):
-            is_descending = sort.startswith("-")
-            field_name = sort[1:] if is_descending else sort
+    # Sorting
+    for sort in sorts.split(","):
+        is_descending = sort.startswith("-")
+        field_name = sort[1:] if is_descending else sort
 
-            column = ALLOWED_SORT_FIELDS.get(field_name)
+        column = ALLOWED_SORT_FIELDS.get(field_name)
 
-            if not column:
-                raise AppError(f"Opcion de ordenamiento invalida: {field_name}")
-            
-            if is_descending:
-                query = query.order_by(column.desc())
-            else:
-                query = query.order_by(column.asc())
+        if not column:
+            raise AppError(f"Opcion de ordenamiento invalida: {field_name}")
+        
+        if is_descending:
+            query = query.order_by(column.desc())
+        else:
+            query = query.order_by(column.asc())
 
-    return query.all()
+    # Pagination
+    max_page_size = 50
+    page = filters.get("page")
+    page_size = filters.get("page_size") if filters.get("page_size") <= max_page_size else max_page_size
+
+    total = query.count()
+    total_pages = math.ceil(total / page_size) if total > 0 else 1
+    if page > total_pages:
+        raise AppError(f"El numero de pagina solicitado esta fuera del rango existente, la ultima pagina es: {total_pages}")
+
+    expenses = query.offset((page - 1) * page_size).limit(page_size).all()
+
+
+    return {
+        "data": expenses,
+        "pagination": {
+            "current_page": page,
+            "page_size": page_size,
+            "total_items": total,
+            "total_pages": total_pages
+        }
+    }
 
 def create_expense(new_expense):
     user_id = new_expense.get("user_id")

@@ -1,6 +1,6 @@
 from apiflask import APIBlueprint
 from app.services.expense_service import get_expense_by_id, get_expenses, create_expense as expense_service_create, update_expense, delete_expense
-from app.schemas.expense_schema import CreateExpenseSchema, ExpenseResponseSchema, ExpenseQuerySchema, UpdateExpenseSchema
+from app.schemas.expense_schema import CreateExpenseSchema, ExpenseResponseSchema, ExpenseQuerySchema, UpdateExpenseSchema, ExpensePaginatedResponseSchema
 
 bp = APIBlueprint("expenses", __name__, url_prefix="/expenses")
 
@@ -12,7 +12,7 @@ def get_expense(expense_id):
 
 @bp.get("")
 @bp.input(ExpenseQuerySchema, location="query")
-@bp.output(ExpenseResponseSchema(many=True))
+@bp.output(ExpensePaginatedResponseSchema)
 @bp.doc(responses=[400], summary="Obtener una lista de gastos", description="Obten una lista de gastos opcionalmente filtrados.")
 def get_expenses_route(query_data):
     return get_expenses(query_data)
