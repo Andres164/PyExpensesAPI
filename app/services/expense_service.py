@@ -1,8 +1,7 @@
 import math
 from app.models import db, Expense, User
 from app.exceptions.exceptions import AppError, NotFoundError
-from app.models import Expense, User
-from app.models import db
+from app.dto.pagination import PaginatedExpenses, PaginationMeta
 
 ALLOWED_SORT_FIELDS = {
     "amount": Expense.amount,
@@ -18,7 +17,7 @@ def get_expense_by_id(expense_id):
 
     return expense
 
-def get_expenses(filters):
+def get_expenses(filters) -> PaginatedExpenses:
     user_id = filters.get("user_id")
     tag = filters.get("tag")
     min_amount = filters.get("min_amount")
@@ -76,17 +75,12 @@ def get_expenses(filters):
         raise AppError(f"El numero de pagina solicitado esta fuera del rango existente, la ultima pagina es: {total_pages}")
 
     expenses = query.offset((page - 1) * page_size).limit(page_size).all()
+    pagination = PaginationMeta(page, page_size, total, total_pages)
 
-
-    return {
-        "data": expenses,
-        "pagination": {
-            "current_page": page,
-            "page_size": page_size,
-            "total_items": total,
-            "total_pages": total_pages
-        }
-    }
+    return PaginatedExpenses(
+        expenses,
+        pagination
+    )
 
 def create_expense(new_expense):
     user_id = new_expense.get("user_id")

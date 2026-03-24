@@ -1,6 +1,7 @@
 from apiflask import APIBlueprint
 from app.services.expense_service import get_expense_by_id, get_expenses, create_expense as expense_service_create, update_expense, delete_expense
 from app.schemas.expense_schema import CreateExpenseSchema, ExpenseResponseSchema, ExpenseQuerySchema, UpdateExpenseSchema, ExpensePaginatedResponseSchema
+from app.utils.pagination_builder import build_pagination_links
 
 bp = APIBlueprint("expenses", __name__, url_prefix="/expenses")
 
@@ -15,7 +16,20 @@ def get_expense(expense_id):
 @bp.output(ExpensePaginatedResponseSchema)
 @bp.doc(responses=[400], summary="Obtener una lista de gastos", description="Obten una lista de gastos opcionalmente filtrados.")
 def get_expenses_route(query_data):
-    return get_expenses(query_data)
+    paginated_expenses = get_expenses(query_data)
+    
+    links = build_pagination_links(
+        "expenses",
+        paginated_expenses.pagination.page,
+        paginated_expenses.pagination.page_size,
+        paginated_expenses.pagination.total_pages,
+        query_data
+    )
+    return {
+        "data": paginated_expenses.data,
+        "pagination": paginated_expenses.pagination,
+        "links": links
+    }
 
 @bp.post("")
 @bp.input(CreateExpenseSchema)

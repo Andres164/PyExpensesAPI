@@ -54,9 +54,17 @@ class PaginationSchema(Schema):
     total_items = Integer()
     total_pages = Integer()
 
+class PaginationLinksSchema(Schema):
+    self = String()
+    first = String()
+    prev = String(allow_none=True)
+    next = String(allow_none=True)
+    last = String()
+
 class ExpensePaginatedResponseSchema(Schema):
     data = List(Nested(ExpenseResponseSchema))
     pagination = Nested(PaginationSchema)
+    links = Nested(PaginationLinksSchema)
 
 class ExpenseQuerySchema(Schema):
     user_id = Integer(required=False)

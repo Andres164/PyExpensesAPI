@@ -4,7 +4,7 @@
 GET {{BASE_URL}}/expenses HTTP/1.1
 
 ### GET EXPENSES FILTER BY USER
-GET {{BASE_URL}}/expenses?user_id=2&page_size=5 HTTP/1.1
+GET {{BASE_URL}}/expenses?user_id=2&page_size=2 HTTP/1.1
 
 ### GET EXPENSES FILTER BY USER ORDER BY DATE AND EXPENSE AMOUNT DESCENDING
 GET {{BASE_URL}}/expenses?user_id=1&sort=-date,-amount HTTP/1.1
@@ -20,3 +20,7 @@ Content-Type: application/json
     "tag": "despensas",
     "date": "2026-03-20"
 }
+
+
+###
+GET {{BASE_URL}}/expenses?sort=-date&page=1&page_size=2 HTTP/1.1
