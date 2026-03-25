@@ -16,8 +16,12 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
 
+    # Swagger UI config
+    app.config['DESCRIPTION'] = 'PyExpenses API'
+    app.config['VERSION'] = '0.1.0'
+
     # CORS
-    CORS(app)
+    CORS(app) # TODO: Only accept Front end domain
 
     @app.errorhandler(AppError)
     def handle_app_error(error):
@@ -27,9 +31,5 @@ def create_app():
 
     app.register_blueprint(user_bp)
     app.register_blueprint(expense_bp)
-
-    # Swagger UI config
-    app.config['TITLE'] = 'PyExpenses API'
-    app.config['VERSION'] = '0.1.0'
 
     return app
