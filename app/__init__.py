@@ -1,4 +1,5 @@
 from apiflask import APIFlask
+from flask_cors import CORS
 from flask_migrate import Migrate
 from .config import Config
 from .models import db
@@ -14,6 +15,9 @@ def create_app():
 
     db.init_app(app)
     migrate.init_app(app, db)
+
+    # CORS
+    CORS(app)
 
     @app.errorhandler(AppError)
     def handle_app_error(error):
