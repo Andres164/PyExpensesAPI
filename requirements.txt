@@ -5,3 +5,4 @@ python-dotenv
 flask-migrate
 apiflask
 flask-cors
+gunicorn

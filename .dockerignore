@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.git
+.gitignore
+migrations/__pycache__/
+TODO.md
+.vscode
+restClient
